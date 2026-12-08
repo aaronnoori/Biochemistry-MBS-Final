@@ -1,0 +1,214 @@
+/* ================= SVG diagram base ================= */
+.dg{font-family:var(--font)}
+.dg .zone rect{stroke-width:1.5}
+.dg .zone text{font-size:12.5px;font-weight:700}
+.dg .z-cyt rect{fill:var(--z-cyt);stroke:var(--z-cyt-l)} .dg .z-cyt text{fill:var(--flow)}
+.dg .z-mat rect{fill:var(--z-mat);stroke:var(--z-mat-l)} .dg .z-mat text{fill:var(--hot)}
+.dg .z-mem rect{fill:var(--z-mem);stroke:var(--z-mat-l);stroke-dasharray:6 4} .dg .z-mem text{fill:var(--hot)}
+.dg .z-ims rect{fill:var(--z-ims);stroke:var(--z-mat-l);stroke-opacity:.4} .dg .z-ims text{fill:var(--hot)}
+.dg .z-er rect{fill:var(--z-er);stroke:var(--z-er-l)} .dg .z-er text{fill:var(--enz)}
+.dg .z-blood rect{fill:var(--z-blood);stroke:var(--z-blood-l)} .dg .z-blood text{fill:var(--reg-inh)}
+.dg .z-alt rect{fill:var(--z-alt);stroke:var(--z-alt-l);stroke-dasharray:4 4} .dg .z-alt text{fill:var(--accent)}
+
+/* nodes */
+.dg .nd{cursor:pointer;transition:opacity .35s}
+.dg .nd rect.b{stroke-width:1.6;transition:stroke .3s,fill .3s,stroke-width .3s}
+.dg .nd text{font-weight:600;fill:var(--ink);pointer-events:none}
+.dg .t-met rect.b{fill:var(--met-bg);stroke:var(--met-line)}
+.dg .t-mini rect.b{fill:var(--met-bg);stroke:var(--met-line)}
+.dg .t-mini text{font-weight:700}
+.dg .t-enz rect.b{fill:var(--enz-bg);stroke:var(--enz)}
+.dg .t-enz text{fill:var(--enz);font-weight:700}
+.dg .t-cof rect.b{fill:var(--cof-bg);stroke:var(--cof)}
+.dg .t-cof text{fill:var(--cof);font-weight:700}
+.dg .t-cof.atp rect.b{stroke:var(--atp)} .dg .t-cof.atp text{fill:var(--atp)}
+.dg .t-reg rect.b{fill:var(--reg-bg);stroke:var(--reg-inh);stroke-dasharray:5 3}
+.dg .t-reg.act rect.b{stroke:var(--reg-act);fill:color-mix(in srgb,var(--reg-act) 10%,var(--panel))}
+.dg .t-reg text{fill:var(--ink)}
+.dg .t-sink rect.b{fill:var(--panel2);stroke:var(--accent);stroke-width:2}
+.dg .t-tag rect.b{fill:var(--panel);stroke:var(--line)}
+.dg .t-tag text{fill:var(--mute);font-weight:600;font-style:italic}
+.dg .t-note rect.b{fill:var(--panel2);stroke:var(--line);stroke-dasharray:3 3}
+.dg .t-note text{fill:var(--mute);font-weight:500}
+.dg .t-blk rect.b{fill:color-mix(in srgb,var(--bad) 12%,var(--panel));stroke:var(--bad);stroke-width:2}
+.dg .t-blk text{fill:var(--bad);font-weight:700}
+.dg .t-anchor{display:none}
+.dg .t-sym{pointer-events:none}.dg .t-sym rect.b{fill:none;stroke:none}.dg .t-sym text{fill:var(--mute)}
+.dg .nd:focus{outline:none}
+.dg .nd:focus-visible rect.b,.dg .nd.sel rect.b{stroke:var(--accent);stroke-width:3}
+
+/* rate-limiting badge */
+.dg .rl rect{fill:var(--hot)}
+.dg .rl text{fill:#fff;font-size:9.5px;font-weight:800}
+.dg .rl{animation:rlPulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes rlPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.85}}
+
+/* phosphorylation tag */
+.dg .pt{transform-box:fill-box;transform-origin:center;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .3s;transform:scale(0);opacity:0}
+.dg .pt circle{fill:var(--ptag);stroke:var(--panel);stroke-width:2}
+.dg .pt text{fill:#fff;font-size:11px;font-weight:900}
+.dg .nd.p-on .pt{transform:scale(1);opacity:1}
+
+/* step states */
+.dg.stepping .nd.pend{opacity:.5}
+.dg.stepping .nd.never{opacity:.28}
+.dg .nd.on rect.b{stroke:var(--hot);stroke-width:3;filter:url(#glow)}
+.dg .nd.on.t-enz rect.b{fill:color-mix(in srgb,var(--hot) 16%,var(--enz-bg))}
+.dg .nd.done rect.b{stroke-width:2}
+.dg .t-cof.cofhid{opacity:0;pointer-events:none}
+.dg .t-cof.pop > *{animation:pop .55s cubic-bezier(.34,1.56,.64,1);transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+.dg .nd.dim{opacity:.3}
+.dg .nd.hid{opacity:0;pointer-events:none}
+.dg .nd.st-on rect.b{stroke:var(--ok);stroke-width:2.6}
+.dg .nd.st-off rect.b{stroke:var(--bad);stroke-dasharray:5 3;stroke-width:2.2}
+.dg .nd.st-off text{opacity:.7}
+.dg .nd.st-absent{opacity:.55}
+.dg .nd.st-absent rect.b{stroke:var(--bad);stroke-dasharray:3 3;fill:color-mix(in srgb,var(--bad) 8%,var(--panel))}
+.dg .nd.reg-off{opacity:.3}
+.dg .nd.reg-on rect.b{stroke-width:2.6;stroke-dasharray:none}
+.dg .nd.hl rect.b{stroke:var(--hot);stroke-width:3}
+.dg .xmark{stroke:var(--bad);stroke-width:3;stroke-linecap:round;opacity:0;transition:opacity .3s}
+.dg .nd.st-absent .xmark{opacity:1}
+
+/* edges */
+.dg .ed path.l{fill:none;stroke:var(--edge);stroke-width:2;transition:stroke .3s,opacity .3s,stroke-width .3s}
+.dg .ed.inh path.l{stroke:var(--reg-inh);stroke-dasharray:4 3}
+.dg .ed.act path.l{stroke:var(--reg-act);stroke-dasharray:4 3}
+.dg .ed.bypass path.l{stroke-width:2.6}
+.dg.stepping .ed.pend path.l{opacity:.35}
+.dg.stepping .ed.never path.l{opacity:.18}
+.dg .ed.done path.l{stroke:var(--accent);opacity:.75}
+.dg .ed.on path.l{stroke:var(--flow);stroke-width:3.4;stroke-dasharray:9 7;animation:dash .8s linear infinite;filter:url(#glowL)}
+@keyframes dash{to{stroke-dashoffset:-16}}
+.dg .ed.blk path.l{stroke:var(--bad);stroke-dasharray:3 6;opacity:.55;animation:none;filter:none}
+.dg .ed .bx{opacity:0;transition:opacity .3s}
+.dg .ed.blk .bx{opacity:1}
+.dg .ed .bx circle{fill:var(--panel);stroke:var(--bad);stroke-width:2}
+.dg .ed .bx path{stroke:var(--bad);stroke-width:2.4;stroke-linecap:round}
+.dg .ed.dim path.l{opacity:.2}
+.dg .ed.hl path.l{stroke:var(--hot);stroke-width:3.2}
+.dg .ptc{fill:var(--flow);filter:url(#glow)}
+.dg marker .mk{fill:var(--edge)}
+.dg marker .mk-on{fill:var(--flow)}
+.dg marker .mk-done{fill:var(--accent)}
+.dg marker .mk-inh{stroke:var(--reg-inh);stroke-width:2.5}
+.dg marker .mk-act{fill:var(--reg-act)}
+.dg marker .mk-blk{fill:var(--bad)}
+
+/* organ map */
+.org rect.ob{fill:var(--panel2);stroke:var(--line);stroke-width:1.5;transition:stroke .3s}
+.org.focus rect.ob{stroke:var(--accent);stroke-width:2.5}
+.org .on-title{font-size:15px;font-weight:800;fill:var(--ink)}
+.org .st{font-size:12.5px;font-weight:600;fill:var(--ink);transition:opacity .3s}
+.org .st.good{fill:var(--ok)} .org .st.bad{fill:var(--bad)} .org .st.warn{fill:var(--warn)} .org .st.info{fill:var(--flow)}
+.org .flash{animation:flash 1.2s ease 2}
+@keyframes flash{50%{opacity:.2}}
+.vessel{fill:var(--z-blood);stroke:var(--z-blood-l);stroke-width:1.5}
+.vessel-flow{stroke:var(--z-blood-l);stroke-width:2;stroke-dasharray:10 12;animation:dash 1.4s linear infinite;fill:none}
+.fchip rect{fill:var(--panel);stroke:var(--flow);stroke-width:1.5}
+.fchip text{font-size:12px;font-weight:700;fill:var(--ink)}
+.fchip.up rect{stroke:var(--accent)}
+.fchip.warn rect{stroke:var(--warn)}
+.fchip.down-strong rect,.fchip.up-strong rect{stroke-width:2.6}
+.fchip{animation:chipIn .45s ease both}
+@keyframes chipIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fline{fill:none;stroke-width:2.4;stroke-dasharray:6 6}
+.fline.up{stroke:var(--accent);animation:dashUp .9s linear infinite}
+.fline.down{stroke:var(--flow);animation:dash .9s linear infinite}
+@keyframes dashUp{to{stroke-dashoffset:12}}
+.spare{animation:spare 1.6s ease-in-out infinite}
+@keyframes spare{50%{opacity:.55}}
+
+/* hormone dashboard */
+.ecard .p{transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+.ecard.dep .p{transform:scale(0) rotate(-90deg);opacity:0}
+.ecard .state{transition:color .3s}
+.ecard.flash{animation:cardFlash .7s ease}
+@keyframes cardFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+
+/* hubs & cell map */
+.hub .sp path{stroke:var(--edge);stroke-width:2;fill:none;transition:stroke .3s,opacity .3s}
+.hub .sp.on path{stroke:var(--flow);stroke-width:3;stroke-dasharray:8 6;animation:dash .8s linear infinite}
+.hub .sp.dim{opacity:.25}
+.hub .sp{cursor:pointer}
+.hub .sp path.hit{stroke:transparent!important;stroke-width:16!important;animation:none!important}
+.cell .rg{cursor:pointer;transition:opacity .3s}
+.cell .rg.sel .shape{stroke:var(--hot);stroke-width:3.5}
+.cell .lbl{font-size:13px;font-weight:700;fill:var(--ink)}
+.cell .lead{stroke:var(--mute);stroke-width:1.2}
+.cell .bridge{stroke:var(--hot);stroke-width:3;fill:none;stroke-dasharray:8 6;animation:dash 1s linear infinite}
+
+/* ================= polish pass ================= */
+/* static vs. interactive */
+.dg .zone .zr,.dg .ed,.dg .ptcs,.dg .t-sym,.dg .t-anchor,.dg .nd text,.dg .rl,.dg .pt,.dg .stp,.dg .pip,.dg .xmark{pointer-events:none}
+.dg .zone > text{display:none}
+.dg .zl{cursor:pointer}
+.dg .zl rect{fill:var(--panel);stroke-width:1.3;transition:stroke-width .2s}
+.dg .zl text{font-size:12.5px;font-weight:700}
+.dg .zl .zi{font-size:11px;opacity:.75}
+.dg .z-cyt .zl rect{stroke:var(--z-cyt-l)} .dg .z-cyt .zl text{fill:var(--flow)}
+.dg .z-mat .zl rect,.dg .z-mem .zl rect,.dg .z-ims .zl rect{stroke:var(--z-mat-l)} .dg .z-mat .zl text,.dg .z-mem .zl text,.dg .z-ims .zl text{fill:var(--hot)}
+.dg .z-er .zl rect{stroke:var(--z-er-l)} .dg .z-er .zl text{fill:var(--enz)}
+.dg .z-blood .zl rect{stroke:var(--z-blood-l)} .dg .z-blood .zl text{fill:var(--reg-inh)}
+.dg .z-alt .zl rect{stroke:var(--z-alt-l)} .dg .z-alt .zl text{fill:var(--accent)}
+.dg .zl:hover rect,.dg .zl:focus-visible rect,.dg .zl.sel rect{stroke-width:2.6}
+.dg .zl:focus{outline:none}
+.dg .nd.insp{cursor:pointer}
+.dg .nd.insp rect.b{filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.22))}
+.dg .nd.insp:hover rect.b{stroke:var(--accent);stroke-width:2.8;filter:drop-shadow(0 3px 6px rgba(0,0,0,.32))}
+.dg .t-tag rect.b,.dg .t-note rect.b{filter:none}
+.dg .pip circle{fill:var(--panel);stroke:var(--mute);stroke-width:1}
+.dg .pip text{font-size:8.5px;font-weight:800;font-style:italic;fill:var(--mute)}
+.dg .nd.insp:hover .pip circle,.dg .nd.sel .pip circle{fill:var(--accent);stroke:var(--accent)}
+.dg .nd.insp:hover .pip text,.dg .nd.sel .pip text{fill:var(--accent-ink)}
+.dg .nd.sel rect.b{stroke:var(--accent)!important;stroke-width:3.6!important;stroke-dasharray:none!important;filter:drop-shadow(0 0 6px var(--accent))!important}
+.dg .nd.sel{opacity:1!important}
+/* rate-limiting: accent border + star badge */
+.dg .nd.is-rl rect.b{stroke:var(--hot);stroke-width:2.4}
+.dg .rl text{font-size:9.5px}
+/* status pill: ACTIVE / INACTIVE / ✕ … */
+.dg .stp{opacity:0;transition:opacity .3s}
+.dg .nd.has-st .stp{opacity:1}
+.dg .stp rect{fill:var(--warn);stroke:none;transition:fill .3s}
+.dg .stp text{font-size:9.5px;font-weight:800;fill:var(--panel)}
+.dg .st-on .stp rect{fill:var(--ok)}
+.dg .st-off .stp rect,.dg .st-absent .stp rect{fill:var(--bad)}
+.dg .nd.st-off,.dg .nd.st-absent{opacity:.55}
+.dg .nd.st-off .stp,.dg .nd.st-absent .stp{opacity:1}
+/* overview: running flows move */
+.dg .ed.live path.l{stroke:var(--accent);stroke-dasharray:8 6;animation:dash 1.5s linear infinite;opacity:.9}
+/* spotlight while stepping */
+.dg.stepping .nd.pend{opacity:.28}
+.dg.stepping .nd.never{opacity:.2}
+.dg.stepping .nd.done{opacity:.65}
+.dg.stepping .nd.on{opacity:1}
+.dg .nd.on rect.b{animation:nodePulse 1.3s ease-in-out infinite}
+@keyframes nodePulse{50%{stroke-width:5.5}}
+.dg.stepping .ed.pend path.l{opacity:.25}
+.dg.stepping .ed.never path.l{opacity:.14}
+.dg.stepping .ed.done path.l{opacity:.65}
+/* blocked / dimmed */
+.dg .ed.blk path.l{opacity:.3}
+.dg .nd.dim{opacity:.22}
+.dg .ed.dim path.l{opacity:.16}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+}
+
+/* ---------- simulator organ affordances ---------- */
+.sim .org.insp{cursor:pointer}
+.sim .org.insp rect.ob{filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.2));transition:stroke .2s,filter .2s}
+.sim .org.insp:hover rect.ob{stroke:var(--accent);stroke-width:2.6;filter:drop-shadow(0 3px 7px rgba(0,0,0,.3))}
+.sim .org:focus{outline:none}
+.sim .org.insp:focus-visible rect.ob{stroke:var(--accent);stroke-width:3}
+.sim .org.sel rect.ob{stroke:var(--accent);stroke-width:3.4;filter:drop-shadow(0 0 7px var(--accent))}
+.sim .org .pip circle{fill:var(--panel);stroke:var(--mute);stroke-width:1}
+.sim .org .pip text{font-size:11px;font-weight:800;font-style:italic;fill:var(--mute)}
+.sim .org.insp:hover .pip circle,.sim .org.sel .pip circle{fill:var(--accent);stroke:var(--accent)}
+.sim .org.insp:hover .pip text,.sim .org.sel .pip text{fill:var(--accent-ink)}
+.sim .org text,.sim .org .fline,.sim .org .fchip,.sim .org .pip,.sim .org .chg,.sim .org .spare,.sim .vessel,.sim .vessel-flow{pointer-events:none}
+.sim .org .chg{fill:none;stroke:var(--hot);stroke-width:2.5;stroke-dasharray:8 6;animation:chgRing 1.4s linear infinite}
+@keyframes chgRing{to{stroke-dashoffset:-28}}
+@media (prefers-reduced-motion:reduce){.sim .org .chg{animation:none}}

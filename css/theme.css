@@ -1,0 +1,58 @@
+/*
+  VOICE   clinical, precise, calm: a teaching-lab console
+  IDEA    an annotated pathway wall chart that comes alive step by step
+  PICTURE the pathway diagram itself, large, with compartments as colored fields
+  COLOUR  graphite / white ground, teal flow, violet enzymes, red phospho tags
+  TYPE    system UI sans, four sizes
+*/
+:root{
+  color-scheme:light;
+  --bg:#f4f6f9; --panel:#ffffff; --panel2:#eef2f6; --line:#d5dde7; --ink:#0f1a2a; --mute:#5a6b80;
+  --accent:#0e9f8e; --accent-ink:#ffffff; --flow:#0a8fd6; --hot:#e8590c;
+  --enz:#6d4fd8; --enz-bg:#f1edff; --met-bg:#ffffff; --met-line:#9fb0c4;
+  --cof:#3d8b1f; --cof-bg:#eef8e6; --atp:#b7791f; --reg-act:#16a34a; --reg-inh:#dc2626; --reg-bg:#fff4f4;
+  --ptag:#e11d48; --ok:#15803d; --bad:#c81e1e; --warn:#b45309;
+  --z-cyt:rgba(14,143,214,.07); --z-cyt-l:rgba(14,143,214,.45);
+  --z-mat:rgba(232,89,12,.08); --z-mat-l:rgba(232,89,12,.55);
+  --z-mem:rgba(232,89,12,.18); --z-ims:rgba(232,89,12,.04);
+  --z-er:rgba(124,58,237,.08); --z-er-l:rgba(124,58,237,.5);
+  --z-blood:rgba(220,38,38,.07); --z-blood-l:rgba(220,38,38,.45);
+  --z-alt:rgba(14,159,142,.07); --z-alt-l:rgba(14,159,142,.5);
+  --edge:#8597ad; --shadow:0 1px 2px rgba(15,26,42,.06),0 4px 16px rgba(15,26,42,.06);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0b0f14; --panel:#121922; --panel2:#18212c; --line:#283546; --ink:#e8eef6; --mute:#93a3b8;
+  --accent:#2dd4bf; --accent-ink:#04201c; --flow:#38bdf8; --hot:#fb923c;
+  --enz:#b39cff; --enz-bg:#211a3a; --met-bg:#16202b; --met-line:#4c5f76;
+  --cof:#a3e05b; --cof-bg:#1b2a14; --atp:#f6c453; --reg-act:#4ade80; --reg-inh:#f87171; --reg-bg:#2a1616;
+  --ptag:#fb3b62; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24;
+  --z-cyt:rgba(56,189,248,.06); --z-cyt-l:rgba(56,189,248,.4);
+  --z-mat:rgba(251,146,60,.08); --z-mat-l:rgba(251,146,60,.5);
+  --z-mem:rgba(251,146,60,.16); --z-ims:rgba(251,146,60,.035);
+  --z-er:rgba(167,139,250,.09); --z-er-l:rgba(167,139,250,.5);
+  --z-blood:rgba(248,113,113,.07); --z-blood-l:rgba(248,113,113,.45);
+  --z-alt:rgba(45,212,191,.06); --z-alt-l:rgba(45,212,191,.45);
+  --edge:#5f738c; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip;transition:background .3s,color .3s}
+h1{font-size:clamp(19px,2.2vw,26px);line-height:1.15;margin:0;font-weight:750;text-wrap:balance}
+h2{font-size:20px;line-height:1.2;margin:0 0 6px;font-weight:700}
+h3{font-size:17px;line-height:1.25;margin:4px 0 10px}
+p{margin:0 0 8px}
+.mute{color:var(--mute)}
+.sub{font-size:14px;color:var(--mute);margin:4px 0 0}
+b,strong{font-weight:700}
+
+/* badges & chips */
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.tag.on{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.off{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.tag.info{background:color-mix(in srgb,var(--flow) 16%,transparent);color:var(--flow)}
+.tag.enz{background:var(--enz-bg);color:var(--enz)}
+.ptag{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ptag);color:#fff;font-weight:800;font-size:12px}

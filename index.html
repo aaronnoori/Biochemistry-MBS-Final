@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>MBS-5110 Visual Mechanism Studio</title>
+<meta name="claude:search" content="An interactive biochemistry study studio for a cellular biochemistry final exam. Animated pathway diagrams for glycogen, the pentose phosphate pathway, gluconeogenesis, fatty acid oxidation, ketone bodies, fatty acid and triacylglycerol synthesis and the urea cycle, with step players, regulation toggles, a fed and fasting organ simulator, comparison tables and click-to-reveal recall boards. Clinical dashboard look with dark and light modes.">
+<script>try{var t=localStorage.getItem('mbs-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="./css/theme.css">
+<link rel="stylesheet" href="./css/layout.css">
+<link rel="stylesheet" href="./css/animations.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div class="brand">
+      <h1>MBS-5110 Cellular Biochemistry — Visual Mechanism Studio</h1>
+      <p class="sub">Study tool for the MBS-5110 final (Weeks 9–15 · Dr. Linda Connelly) · the real exam is Wed Dec 9: 60 MCQs, 90 min · no practice questions on this site</p>
+    </div>
+    <button id="themeBtn" class="btn ghost" type="button" aria-label="Toggle dark or light mode"><span id="themeIcon" aria-hidden="true">◐</span> <span id="themeLabel">Light mode</span></button>
+  </div>
+  <div class="weights" id="weights" aria-label="How many questions each lecture contributes to the real final exam"></div>
+  <nav class="tabs" role="tablist" aria-label="Study sections">
+    <button role="tab" id="tab-btn-pathways" data-tab="pathways" aria-selected="true">Animated pathways</button>
+    <button role="tab" id="tab-btn-simulator" data-tab="simulator" aria-selected="false">Metabolic state simulator</button>
+    <button role="tab" id="tab-btn-comparisons" data-tab="comparisons" aria-selected="false">Junctions &amp; comparisons</button>
+    <button role="tab" id="tab-btn-recall" data-tab="recall" aria-selected="false">Rapid visual recall</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1 -->
+  <section id="pathways" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-pathways">
+    <div class="pw-picker" id="pwPicker" role="toolbar" aria-label="Choose a pathway"></div>
+    <div class="pw-grid">
+      <div class="pw-main card">
+        <div class="pw-head">
+          <div>
+            <h2 id="pwTitle">Pathway</h2>
+            <p id="pwSub" class="mute"></p>
+          </div>
+          <div id="pwToggles" class="toggles"></div>
+        </div>
+        <div id="pwChain" class="chainbar" aria-live="polite" hidden></div>
+        <div id="pwReadout" class="readout" aria-live="polite"></div>
+        <div id="pwExtra"></div>
+        <div class="dg-toolbar">
+          <div class="legend-bar" aria-label="Legend">
+            <span><i class="lg met"></i>Substrate / product</span>
+            <span><i class="lg enz"></i>Enzyme</span>
+            <span><i class="lg rl">★</i>Rate-limiting</span>
+            <span><i class="lg cof"></i>Cofactor / energy</span>
+            <span><i class="lg reg"></i>Regulator</span>
+            <span><i class="lg ptag">P</i>Phosphorylated</span>
+            <span><i class="lg zone"></i>Compartment</span>
+            <span><i class="lg pip">i</i>Tap to inspect</span>
+          </div>
+          <div class="seg small" id="pwFit" role="radiogroup" aria-label="Diagram size">
+            <button type="button" role="radio" data-fit="fit" aria-checked="true">Fit to screen</button>
+            <button type="button" role="radio" data-fit="scroll" aria-checked="false">Scroll 100%</button>
+          </div>
+        </div>
+        <div class="hint" id="pwHint"><span>Tap any bordered node (ⓘ) or compartment label to inspect it · <kbd>Space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> step</span><button type="button" class="hint-x" id="pwHintX" aria-label="Dismiss hint">✕</button></div>
+        <div class="banner" id="pwBanner" aria-live="polite"></div>
+        <div class="diagram-wrap"><div id="pwSvg" class="diagram"></div></div>
+        <div class="player" id="player">
+          <div class="player-btns">
+            <button class="btn" id="plReset" type="button" title="Reset to overview (Home)">⟲ Overview</button>
+            <button class="btn" id="plBack" type="button" title="Step back (←)">◀ Back</button>
+            <button class="btn primary" id="plPlay" type="button" title="Play / pause (Space)" aria-pressed="false">▶ Play</button>
+            <button class="btn" id="plFwd" type="button" title="Step forward (→)">Forward ▶</button>
+            <div class="seg small" id="plSpeed" role="radiogroup" aria-label="Playback speed">
+              <button type="button" role="radio" data-speed="0.75" aria-checked="false">0.75×</button>
+              <button type="button" role="radio" data-speed="1" aria-checked="true">1×</button>
+              <button type="button" role="radio" data-speed="1.5" aria-checked="false">1.5×</button>
+            </div>
+          </div>
+          <input type="range" id="plScrub" min="0" max="1" value="0" aria-label="Step progress">
+          <div class="player-cap">
+            <div class="step-count" id="plCount">Overview</div>
+            <div class="step-title" id="plTitle"></div>
+            <p class="step-cap" id="plCap"></p>
+          </div>
+        </div>
+      </div>
+      <aside class="inspector card" id="inspector" aria-live="polite">
+        <div class="insp-head">
+          <span class="insp-kind" id="inspKind">Inspector</span>
+          <button class="btn ghost small" id="inspClose" type="button" aria-label="Close inspector">✕</button>
+        </div>
+        <h3 id="inspTitle">Tap any enzyme, intermediate, cofactor or regulator</h3>
+        <dl id="inspBody" class="insp-body">
+          <dt>How to use</dt><dd>Every labelled shape on the diagram is clickable. Its role, location, energy cost, regulation and Dr. Connelly’s exam pearl appear here.</dd>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="simulator" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-simulator" hidden>
+    <div class="card">
+      <div class="sim-head">
+        <div>
+          <h2>Metabolic state &amp; hormonal simulator</h2>
+          <p class="mute" id="simSub"></p>
+        </div>
+        <div class="seg big" id="stateSwitch" role="radiogroup" aria-label="Metabolic state"></div>
+      </div>
+      <div class="always" id="alwaysOn"></div>
+      <div class="chainbar" id="simChain" aria-live="polite"></div>
+      <div class="delta" id="simDelta" aria-live="polite"></div>
+      <div class="sim-grid">
+        <div class="diagram-wrap"><div id="organMap" class="diagram"></div></div>
+        <div class="sim-side" id="simSide"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Insulin vs. glucagon: the phosphorylation dashboard</h2>
+      <p class="mute">Tap a pancreatic cell to release its hormone and watch the three phosphorylation-regulated enzymes respond.</p>
+      <div id="hormoneDash"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="comparisons" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-comparisons" hidden>
+    <div class="card"><h2>The two metabolic hubs</h2><div id="hubs"></div></div>
+    <div class="card"><h2>Three fuels to ATP</h2><div id="fuels"></div></div>
+    <div class="card"><h2>Cell compartmentalization map</h2><div id="cellMap"></div></div>
+    <div class="card"><h2>Rate-limiting enzymes &amp; master regulation</h2><div id="rlTable"></div></div>
+    <div class="card"><h2>Energy cost, yield &amp; stoichiometry</h2><div id="enTable"></div></div>
+    <div class="card"><h2>Fatty acid structure</h2><div id="faVisual"></div></div>
+    <div class="card"><h2>The four course clinical cases</h2><div id="cases"></div></div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="recall" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-recall" hidden>
+    <div class="card recall-bar">
+      <div>
+        <h2>Rapid visual recall</h2>
+        <p class="mute">Three ways to drill the same material: reveal, rebuild, or type it from memory. Progress is saved on this device.</p>
+      </div>
+      <div class="seg" id="rcMode" role="radiogroup" aria-label="Recall mode">
+        <button type="button" role="radio" data-mode="A" aria-checked="true">A · Tap to reveal</button>
+        <button type="button" role="radio" data-mode="B" aria-checked="false">B · Drag &amp; drop builder</button>
+        <button type="button" role="radio" data-mode="C" aria-checked="false">C · Type to recall</button>
+      </div>
+      <div id="rcA" class="recall-a">
+        <p class="mute">Tap a masked cell to reveal it. Tap it again to mark it mastered (✓).</p>
+        <div class="recall-ctrls">
+          <div class="counter" id="rcCounter"></div>
+          <button class="btn" id="rcHide" type="button">Blur / hide all</button>
+          <button class="btn" id="rcShow" type="button">Reveal all</button>
+          <button class="btn ghost" id="rcResetM" type="button">Clear mastery</button>
+        </div>
+        <div class="pills" id="rcFilters" role="toolbar" aria-label="Filter boards"></div>
+      </div>
+    </div>
+    <div id="rcPractice" hidden></div>
+    <div id="recallBoards"></div>
+  </section>
+</main>
+
+<footer class="foot mute">Built only from Dr. Connelly’s MBS-5110 slides, review handouts, notes and transcripts. Study aid, not a substitute for the lectures.</footer>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
