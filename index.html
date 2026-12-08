@@ -15,19 +15,24 @@
 <header class="top">
   <div class="top-row">
     <div class="brand">
-      <h1>MBS-5110 Cellular Biochemistry — Visual Mechanism Studio</h1>
-      <p class="sub">Study tool for the MBS-5110 final (Weeks 9–15 · Dr. Linda Connelly) · the real exam is Wed Dec 9: 60 MCQs, 90 min · no practice questions on this site</p>
+      <h1>MBS-5110 Biochemistry Final Studio</h1>
+      <p class="sub">Step through pathways, toggle Fed/Fasting states, and drill recall — scoped strictly to Dr. Connelly's slides (Weeks 9–15)</p>
     </div>
-    <button id="themeBtn" class="btn ghost" type="button" aria-label="Toggle dark or light mode"><span id="themeIcon" aria-hidden="true">◐</span> <span id="themeLabel">Light mode</span></button>
+    <div class="top-ctrls">
+      <span class="exam-badge" title="Format of the real final exam (Wed Dec 9). This site has no quiz questions.">Final exam · 60 MCQs · 90 min</span>
+      <button id="themeBtn" class="btn ghost" type="button" aria-label="Toggle dark or light mode"><span id="themeIcon" aria-hidden="true">◐</span> <span id="themeLabel">Light mode</span></button>
+    </div>
   </div>
-  <div class="weights" id="weights" aria-label="How many questions each lecture contributes to the real final exam"></div>
-  <nav class="tabs" role="tablist" aria-label="Study sections">
-    <button role="tab" id="tab-btn-pathways" data-tab="pathways" aria-selected="true">Animated pathways</button>
-    <button role="tab" id="tab-btn-simulator" data-tab="simulator" aria-selected="false">Metabolic state simulator</button>
-    <button role="tab" id="tab-btn-comparisons" data-tab="comparisons" aria-selected="false">Junctions &amp; comparisons</button>
-    <button role="tab" id="tab-btn-recall" data-tab="recall" aria-selected="false">Rapid visual recall</button>
-  </nav>
+  <div class="weights" id="weights" role="group" aria-label="Final exam weight per topic: click a topic to jump to it"></div>
 </header>
+<nav class="tabbar" aria-label="Study sections">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-btn-pathways" data-tab="pathways" aria-selected="true"><span class="tnum">1</span><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9M17.6 8.2l-4.3 7.6M6.4 8.2l4.3 7.6"/></svg><span class="tl">Pathways</span></button>
+    <button role="tab" id="tab-btn-simulator" data-tab="simulator" aria-selected="false"><span class="tnum">2</span><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span class="tl">State Simulator</span></button>
+    <button role="tab" id="tab-btn-comparisons" data-tab="comparisons" aria-selected="false"><span class="tnum">3</span><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M3.5 15h17M10 4.5v15"/></svg><span class="tl">Hubs &amp; Tables</span></button>
+    <button role="tab" id="tab-btn-recall" data-tab="recall" aria-selected="false"><span class="tnum">4</span><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="12" height="13" rx="2"/><path d="M8.5 4.5h10a2 2 0 0 1 2 2v11"/><path d="M7 11.5h5M7 15h3"/></svg><span class="tl">Visual Recall</span></button>
+  </div>
+</nav>
 
 <main>
   <!-- TAB 1 -->

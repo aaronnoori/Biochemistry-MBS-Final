@@ -20,14 +20,14 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } },
 };
 
-/* ---------- exam weight strip ---------- */
+/* ---------- final-exam weight pills (shortcuts) ---------- */
+// [label, questions, jump target]: 'pw:<pathway id>' opens Tab 1 on that pathway, 'tab:<name>' opens a tab
 const WEIGHTS = [
-  ['Lipids, FA oxidation & ketone bodies', 16], ['Glycogen & PPP', 12], ['Gluconeogenesis', 10],
-  ['FA & TG synthesis', 8], ['Integration & regulation', 8], ['Urea cycle', 6],
+  ['Lipids, FA Ox & KBs', 16, 'pw:fao'], ['Glycogen & PPP', 12, 'pw:glycogen'], ['Gluconeogenesis', 10, 'pw:gng'],
+  ['FA & TG Synth', 8, 'pw:fas'], ['Integration', 8, 'tab:simulator'], ['Urea Cycle', 6, 'pw:urea'],
 ];
-$('weights').innerHTML = '<span class="weights-lab">Real final exam · questions per lecture:</span>'
-  + WEIGHTS.map(([l, n]) => `<span class="weight" title="${n} questions on the real final exam come from ${esc(l)}"><span class="n">${n} Qs</span>${esc(l)}<span class="bar" aria-hidden="true"><i style="width:${(n / 16) * 100}%"></i></span></span>`).join('')
-  + '<span class="weight total">Exam total: 60 Qs · 2 pts each · 90 min</span>';
+$('weights').innerHTML = '<span class="weights-lab">Final Exam Weight:</span>'
+  + WEIGHTS.map(([l, n, to]) => `<button type="button" class="wpill" data-jump="${to}" title="${n} of 60 final exam Qs — click to jump">${esc(l)} <b class="wn">${n}</b></button>`).join('');
 
 /* ---------- theme ---------- */
 const root = document.documentElement;
@@ -105,6 +105,14 @@ function showTab(name) {
   if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
 }
 document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$('weights').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-jump]');
+  if (!b) return;
+  const [kind, id] = b.dataset.jump.split(':');
+  if (kind === 'pw') { showTab('pathways'); selectPathway(id); } else showTab(id);
+  const panel = $(kind === 'pw' ? 'pathways' : id);
+  requestAnimationFrame(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+});
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
 /* ---------- keyboard ---------- */
@@ -122,3 +130,14 @@ document.addEventListener('keydown', (ev) => {
 
 selectPathway(store.get('mbs-pw') || PATHWAYS[0].id);
 showTab(location.hash.slice(1) || 'pathways');
+
+// The tab name lives in the URL hash (#pathways …), which matches a panel id: stop the browser's
+// automatic jump-to-fragment on page load so the page always opens at the top with the full header.
+(() => {
+  let userIntent = false;
+  const mark = () => { userIntent = true; };
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((t) => window.addEventListener(t, mark, { once: true, passive: true }));
+  const guard = () => { if (!userIntent && window.scrollY > 0) window.scrollTo(0, 0); };
+  window.addEventListener('scroll', guard, { passive: true });
+  setTimeout(() => window.removeEventListener('scroll', guard), 2500);
+})();
