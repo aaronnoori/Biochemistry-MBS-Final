@@ -98,7 +98,7 @@ export default {
 
     atpC: { x: 310, y: 120, t: 'cof', atp: true, l: 'ATP → AMP + 2 Pi', info: { e: 'FA activation consumes ATP → AMP + 2 Pi' } },
     carnIn: { x: 420, y: 172, t: 'cof', l: '+ Carnitine, − CoA', info: { r: 'CPT I swaps CoA for carnitine.' } },
-    fad: { x: 880, y: 475, t: 'cof', l: 'FAD → FAD(2H)', info: { e: '1 FAD(2H) per spiral → ETC' } },
+    fad: { x: 905, y: 475, t: 'cof', l: 'FAD → FAD(2H)', info: { e: '1 FAD(2H) per spiral → ETC' } },
     h2o: { x: 875, y: 640, t: 'cof', l: '+ H₂O', info: { r: 'Hydration across the double bond.' } },
     nadhF: { x: 420, y: 645, t: 'cof', l: 'NAD⁺ → NADH', info: { e: '1 NADH per spiral → ETC' } },
     coa: { x: 430, y: 480, t: 'cof', l: '+ CoA', info: { r: 'CoA used by thiolase to release acetyl-CoA.' } },

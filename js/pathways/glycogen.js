@@ -41,10 +41,10 @@ export default {
     atp1: { x: 265, y: 162, t: 'cof', atp: true, l: 'ATP → ADP', info: { r: 'Phosphoryl donor for hexokinase / glucokinase.', e: '1 ATP per glucose trapped' } },
     utp: { x: 630, y: 392, t: 'cof', atp: true, l: 'UTP → PPi', info: { r: 'UTP activates G1P to UDP-glucose.', e: '1 UTP per glucose added' } },
     udp: { x: 640, y: 522, t: 'cof', l: 'UDP released', info: { r: 'Released when glucose is added to the glycogen chain.' } },
-    pi: { x: 540, y: 290, t: 'cof', l: 'Pi', info: { r: 'Inorganic phosphate attacks the α-1,4 bond (phosphorolysis) → G1P.', e: 'No ATP needed' } },
+    pi: { x: 515, y: 290, t: 'cof', l: 'Pi', info: { r: 'Inorganic phosphate attacks the α-1,4 bond (phosphorolysis) → G1P.', e: 'No ATP needed' } },
     pi2: { x: 286, y: 292, t: 'cof', l: 'Pi released', info: { r: 'Glucose 6-phosphatase removes the phosphate so glucose can leave the liver cell.' } },
 
-    ins: { x: 250, y: 592, t: 'reg', act: true, l: 'Insulin', info: { r: 'Fed-state hormone (β cells). Activates protein phosphatase → dephosphorylates both enzymes.', reg: 'Synthase ON, phosphorylase OFF → SYNTHESIS' } },
+    ins: { x: 230, y: 592, t: 'reg', act: true, l: 'Insulin', info: { r: 'Fed-state hormone (β cells). Activates protein phosphatase → dephosphorylates both enzymes.', reg: 'Synthase ON, phosphorylase OFF → SYNTHESIS' } },
     gcg: { x: 340, y: 592, t: 'reg', l: 'Glucagon (liver)', info: { r: 'Fasting hormone (α cells). cAMP → PKA → phosphorylates both enzymes.', reg: 'Synthase OFF, phosphorylase ON → DEGRADATION', p: 'Acts mainly on liver; NO effect on skeletal muscle.' } },
     epi: { x: 455, y: 592, t: 'reg', l: 'Epinephrine', info: { r: 'Exercise hormone; acts on liver AND muscle. Activates kinase → phosphorylation.', reg: 'Synthase OFF, phosphorylase ON → DEGRADATION' } },
     glcR: { x: 590, y: 592, t: 'reg', l: 'Glucose ⊣ (liver)', info: { n: 'Glucose (allosteric, liver)', r: 'Allosteric INHIBITOR of glycogen phosphorylase in liver.', reg: 'Favors synthesis when glucose is high' } },

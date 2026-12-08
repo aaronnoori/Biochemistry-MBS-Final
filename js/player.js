@@ -1,5 +1,5 @@
 // Reusable pathway diagram + step-by-step animation engine (spotlight mode, speed, fit/scroll).
-import { NS, esc, boxOf, edgeGeom, nodeSVG, defs, textWidth, ZONE_INFO } from './svg.js';
+import { NS, esc, boxOf, edgeGeom, nodeSVG, defs, textWidth, ZONE_INFO, startPillSVG } from './svg.js';
 
 const BASE_MS = 2400;
 const SPREAD = [1.05, 1.1]; // global breathing room applied to every pathway layout
@@ -22,11 +22,12 @@ export class PathwayPlayer {
     els.fwd.addEventListener('click', () => this.next());
     els.reset.addEventListener('click', () => this.reset());
     els.scrub.addEventListener('input', () => { this.stop(); this.go(+els.scrub.value); });
-    els.speed.addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-speed]');
-      if (!b) return;
-      this.speed = +b.dataset.speed;
-      els.speed.querySelectorAll('[data-speed]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    // one compact button cycles 1× → 1.5× → 0.75×
+    els.speed.addEventListener('click', () => {
+      const order = [1, 1.5, 0.75];
+      this.speed = order[(order.indexOf(this.speed) + 1) % order.length];
+      els.speed.textContent = `${this.speed}×`;
+      els.speed.setAttribute('aria-label', `Playback speed ${this.speed}×`);
       if (this.timer) { this.stop(); this.play(true); }
     });
     els.fit.addEventListener('click', (ev) => {
@@ -117,7 +118,7 @@ export class PathwayPlayer {
     }).join('');
     const nodeSvg = Object.entries(L.nodes).map(([id, n]) => nodeSVG(uid, id, n, this.boxes[id])).join('');
     this.els.host.innerHTML = `<svg class="dg" id="${uid}" viewBox="0 0 ${W} ${H}" data-w="${W}" role="img" aria-label="${esc(def.name)} diagram">${defs(uid)}
-      <g class="zones">${zones}</g><g class="edges">${edges}</g><g class="ptcs"></g><g class="nodes">${nodeSvg}</g></svg>`;
+      <g class="zones">${zones}</g><g class="edges">${edges}</g><g class="ptcs"></g><g class="nodes">${nodeSvg}</g><g class="starts">${startPillSVG()}</g></svg>`;
     this.svg = this.els.host.firstElementChild;
     const bind = (g, fn) => {
       g.addEventListener('click', fn);
@@ -199,23 +200,34 @@ export class PathwayPlayer {
     return best;
   }
 
+  // concise one-line caption docked in the canvas toolbar
   banner(cur, i, n) {
     const B = this.els.banner;
     if (!cur) {
-      B.innerHTML = `<span class="bn-step">Overview (all)</span><span class="bn-flow"><b>${esc(this.v.overTitle || 'Whole pathway at a glance')}</b></span><span class="bn-take">Press Play or → to spotlight one step at a time.</span>`;
+      B.innerHTML = '<b>Overview</b><span class="cb-sub"> — press Play or → to walk through one step at a time</span>';
       return;
     }
     const N = this.def.nodes;
-    const ed = (cur.e || []).map((id) => this.def.edges.find((e) => e.id === id)).filter((e) => e && (e.k || 'flow') === 'flow');
-    const enzIds = (cur.n || []).filter((id) => N[id]?.t === 'enz');
-    const enz = enzIds.map((id) => flat(N[id].l));
-    const sub = ed.length ? flat(N[ed[0].f]?.l) : '';
-    const prod = ed.length ? flat(N[ed[ed.length - 1].to]?.l) : '';
-    const parts = [[sub, ''], [enz.join(' + '), 'bn-enz'], [prod, '']].filter(([p]) => p);
-    const flow = parts.length >= 2 ? parts.map(([p, c]) => `<b class="${c}">${esc(p)}</b>`).join('<span class="bn-ar">→</span>') : `<b>${esc(cur.t)}</b>`;
-    const z = this.zoneOf(enzIds[0] || ed[ed.length - 1]?.to || (cur.n || [])[0]);
-    const take = String(cur.c).replace(/<[^>]+>/g, '').split(/(?<=\.)\s/)[0];
-    B.innerHTML = `<span class="bn-step">Step ${i} of ${n}</span><span class="bn-flow">${flow}</span>${z ? `<span class="bn-zone z-${z.c}">${esc(z.l)}</span>` : ''}<span class="bn-take">${esc(take)}</span>`;
+    const enz = (cur.n || []).filter((id) => N[id]?.t === 'enz').map((id) => flat(N[id].l).replace(/ · SHARED$/, ''));
+    const z = this.zoneOf((cur.n || []).find((id) => N[id]?.t === 'enz') || (cur.n || [])[0]);
+    B.innerHTML = `<b>Step ${i}/${n}:</b> <span class="cb-enz">${esc(enz.length ? enz.join(' + ') : cur.t)}</span>${z ? `<span class="bn-zone z-${z.c}">${esc(z.l.split(' · ')[0])}</span>` : ''}`;
+  }
+
+  // small START pill above the first substrate of the current walk-through
+  placeStart() {
+    const g = this.svg.querySelector('.startpill');
+    if (!g) return;
+    const first = (this.v.steps || [])[0];
+    let id = null;
+    if (first) {
+      const e = (first.e || []).map((x) => this.def.edges.find((d) => d.id === x)).find((d) => d && (d.k || 'flow') === 'flow');
+      id = e ? e.f : (first.n || []).find((x) => ['met', 'sink', 'mini'].includes(this.def.nodes[x]?.t));
+    }
+    const n = id && this.L.nodes[id];
+    if (!n) { g.style.display = 'none'; return; }
+    const b = this.boxes[id];
+    g.style.display = '';
+    g.setAttribute('transform', `translate(${n.x},${n.y - b.h / 2 - 10})`);
   }
 
   update() {
@@ -297,8 +309,9 @@ export class PathwayPlayer {
       }
     }
     if (this.sel) this.select(this.sel);
-    this.els.readout.innerHTML = (v.readout || []).map(([lab, val, cls]) => `<span class="ro">${esc(lab)} <span class="tag ${cls || 'info'}">${esc(val)}</span></span>`).join('')
-      + (v.note ? `<div class="note">${v.note}</div>` : '');
+    this.els.readout.innerHTML = (v.note ? `<h4>Right now</h4><p class="now">${v.note}</p>` : '')
+      + ((v.readout || []).length ? `<h4>Status</h4><ul class="status-list">${v.readout.map(([lab, val, cls]) => `<li><span>${esc(lab)}</span><span class="tag ${cls || 'info'}">${esc(val)}</span></li>`).join('')}</ul>` : '');
+    this.placeStart();
     const n = steps.length;
     this.els.scrub.value = String(i);
     this.els.count.textContent = i === 0 ? `Overview · ${n} steps` : `Step ${i} of ${n}`;
@@ -338,6 +351,6 @@ export class PathwayPlayer {
   stop() {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
-    if (this.els.play) { this.els.play.textContent = '▶ Play'; this.els.play.setAttribute('aria-pressed', 'false'); }
+    if (this.els.play) { this.els.play.textContent = '▶ Walk step-by-step'; this.els.play.setAttribute('aria-pressed', 'false'); }
   }
 }

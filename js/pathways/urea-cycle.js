@@ -31,7 +31,7 @@ export default {
     urea: { x: 720, y: 540, t: 'sink', l: 'Urea → urine', info: { r: 'Non-toxic nitrogen carrier excreted by the kidney.', p: 'BUN (blood urea nitrogen) is LOW when the cycle is impaired (e.g. partial OTC deficiency).' } },
 
     nags: { x: 300, y: 140, t: 'enz', l: 'NAG synthase', info: { n: 'N-Acetylglutamate synthase', r: 'Glutamate + acetyl-CoA → N-acetylglutamate.', loc: 'Mitochondrial matrix', reg: 'Activated by high arginine.' } },
-    cps: { x: 145, y: 405, t: 'enz', l: 'CPS I', rl: true, info: { n: 'Carbamoyl phosphate synthetase I (CPS I)', r: 'Bicarbonate + ammonia + 2 ATP → carbamoyl phosphate + 2 ADP + Pi.', loc: 'Mitochondrial matrix (liver)', e: '2 ATP', reg: 'Allosterically activated by N-acetylglutamate.', p: 'RATE-LIMITING enzyme of the urea cycle.' } },
+    cps: { x: 152, y: 405, t: 'enz', l: 'CPS I', rl: true, info: { n: 'Carbamoyl phosphate synthetase I (CPS I)', r: 'Bicarbonate + ammonia + 2 ATP → carbamoyl phosphate + 2 ADP + Pi.', loc: 'Mitochondrial matrix (liver)', e: '2 ATP', reg: 'Allosterically activated by N-acetylglutamate.', p: 'RATE-LIMITING enzyme of the urea cycle.' } },
     otc: { x: 330, y: 435, t: 'enz', l: 'OTC', info: { n: 'Ornithine transcarbamoylase (OTC)', r: 'Carbamoyl phosphate + ornithine → citrulline + Pi.', loc: 'Mitochondrial matrix', p: 'Partial OTC deficiency: residual enzyme copes with normal intake but fails under a high protein load → ↑ NH₃, ↓ BUN, normal glucose.' } },
     ass: { x: 720, y: 140, t: 'enz', l: 'Argininosuccinate\nsynthetase', info: { n: 'Argininosuccinate synthetase', r: 'Citrulline + aspartate + ATP → argininosuccinate + AMP + PPi.', loc: 'Cytosol', e: '1 ATP → AMP + PPi (2 high-energy bonds)', p: 'Aspartate donates the 2nd amino group.' } },
     asl: { x: 880, y: 280, t: 'enz', l: 'Argininosuccinate\nlyase', info: { n: 'Argininosuccinate lyase', r: 'Argininosuccinate → arginine + fumarate.', loc: 'Cytosol', p: 'Fumarate links the urea cycle to the TCA cycle.' } },
@@ -39,7 +39,7 @@ export default {
     exitTag: { x: 468, y: 204, t: 'tag', l: 'citrulline exits', info: { n: 'Citrulline export', r: 'Citrulline leaves the matrix for the cytosol.', p: 'Instructor’s reminder: CITRULLINE (urea cycle) vs. CITRATE (FA synthesis).' } },
     retTag: { x: 445, y: 495, t: 'tag', l: 'returns to matrix', info: { n: 'Ornithine import', r: 'Ornithine re-enters the mitochondria to accept the next carbamoyl phosphate.' } },
 
-    cpsAtp: { x: 60, y: 405, t: 'cof', atp: true, l: '2 ATP\n→ 2 ADP + Pi', info: { e: '2 ATP at CPS I' } },
+    cpsAtp: { x: 56, y: 405, t: 'cof', atp: true, l: '2 ATP\n→ 2 ADP + Pi', info: { e: '2 ATP at CPS I' } },
     asp: { x: 720, y: 80, t: 'cof', l: '+ Aspartate (2nd N)', info: { r: 'Aspartate supplies the second nitrogen.' } },
     assAtp: { x: 720, y: 200, t: 'cof', atp: true, l: 'ATP → AMP + PPi', info: { e: '1 ATP → AMP + PPi' } },
     h2o: { x: 720, y: 370, t: 'cof', l: '+ H₂O', info: { r: 'Hydrolysis of arginine.' } },

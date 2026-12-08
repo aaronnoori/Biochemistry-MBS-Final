@@ -48,15 +48,22 @@ $('themeBtn').addEventListener('click', () => {
 const KIND = { zone: 'Compartment', met: 'Intermediate', mini: 'Intermediate', enz: 'Enzyme', cof: 'Cofactor / energy', reg: 'Regulator', sink: 'Destination / fate', tag: 'Transport step', note: 'Note', blk: 'Block badge' };
 const FIELDS = [['r', 'Reaction / role'], ['loc', 'Subcellular & tissue location'], ['e', 'Energy / cofactor cost or yield'], ['reg', 'Regulation'], ['ex', 'More detail'], ['p', 'High-yield exam pearl / clinical link']];
 const insp = $('inspector');
+function showIdle(on) {
+  $('inspIdle').hidden = !on;
+  $('inspDetail').hidden = on;
+  if (on) $('inspKind').textContent = 'About this pathway';
+}
 function openInspector(def, id, n) {
   const info = n.info || {};
+  showIdle(false);
   $('inspKind').textContent = `${KIND[n.t] || 'Item'} · ${def.short}`;
   $('inspTitle').textContent = info.n || String(n.l).replace(/\n/g, ' ');
   $('inspBody').innerHTML = FIELDS.filter(([k]) => info[k]).map(([k, lab]) => `<dt>${lab}</dt><dd class="${k === 'p' ? 'pearl' : ''}">${info[k]}</dd>`).join('')
     || '<dt>Role</dt><dd>See the step caption for this item’s role.</dd>';
   insp.classList.add('open');
 }
-$('inspClose').addEventListener('click', () => insp.classList.remove('open'));
+$('inspClose').addEventListener('click', () => { insp.classList.remove('open'); showIdle(true); player.select(null); });
+$('inspBack').addEventListener('click', () => { showIdle(true); player.select(null); });
 
 /* ---------- pathway player ---------- */
 const player = new PathwayPlayer({
@@ -66,20 +73,32 @@ const player = new PathwayPlayer({
   chain: $('pwChain'), banner: $('pwBanner'), speed: $('plSpeed'), fit: $('pwFit'), store,
 }, openInspector);
 
-/* ---------- dismissible orientation hint ---------- */
-if (store.get('mbs-hint-off')) $('pwHint').hidden = true;
-$('pwHintX').addEventListener('click', () => { $('pwHint').hidden = true; store.set('mbs-hint-off', '1'); });
+/* ---------- legend popover (closed by default) ---------- */
+const legendBtn = $('legendBtn'), legendPanel = $('legendPanel');
+const setLegend = (on) => { legendPanel.hidden = !on; legendBtn.setAttribute('aria-expanded', String(on)); legendBtn.textContent = on ? 'Legend ▴' : 'Legend ▾'; };
+legendBtn.addEventListener('click', (ev) => { ev.stopPropagation(); setLegend(legendPanel.hidden); });
+document.addEventListener('click', (ev) => { if (!legendPanel.hidden && !ev.target.closest('.legend-pop')) setLegend(false); });
 
+/* ---------- compact pathway picker: short label + final-exam question count ---------- */
+const PICK = {
+  glycogen: ['Glycogen', 12, '12 final exam Qs (shared with PPP)'], ppp: ['PPP', 12, '12 final exam Qs (shared with glycogen)'],
+  gng: ['Gluconeogenesis', 10, '10 final exam Qs'], fao: ['β-Oxidation', 16, '16 final exam Qs (lipids, FA oxidation & ketone bodies)'],
+  kb: ['Ketone Bodies', 16, '16 final exam Qs (lipids, FA oxidation & ketone bodies)'], fas: ['FA & TG Synth', 8, '8 final exam Qs'],
+  urea: ['Urea Cycle', 6, '6 final exam Qs'],
+};
 const picker = $('pwPicker');
-picker.innerHTML = PATHWAYS.map((p, k) => `<button type="button" class="pill" data-pw="${p.id}" aria-pressed="false">${k + 1}. ${esc(p.name)} <span class="w" title="Questions on the real final exam">${esc(p.weight)}</span></button>`).join('');
+picker.innerHTML = PATHWAYS.map((p, k) => {
+  const [lab, n, tip] = PICK[p.id] || [p.short, '', ''];
+  return `<button type="button" class="pill pw-pill" data-pw="${p.id}" aria-pressed="false" title="${esc(p.name)} · ${esc(tip)}">${k + 1}. ${esc(lab)} <span class="w">(${n})</span></button>`;
+}).join('');
 function selectPathway(id) {
   const def = PATHWAYS.find((p) => p.id === id) || PATHWAYS[0];
   picker.querySelectorAll('.pill').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pw === def.id)));
   player.load(def);
   insp.classList.remove('open');
-  $('inspKind').textContent = 'Inspector';
-  $('inspTitle').textContent = 'Tap any enzyme, intermediate, cofactor or regulator';
-  $('inspBody').innerHTML = `<dt>About this pathway</dt><dd>${def.about}</dd>`;
+  showIdle(true);
+  $('inspAboutTitle').textContent = def.name;
+  $('inspAbout').innerHTML = def.about;
   store.set('mbs-pw', def.id);
 }
 picker.addEventListener('click', (ev) => {
@@ -90,7 +109,7 @@ picker.addEventListener('click', (ev) => {
 /* ---------- tabs ---------- */
 const inited = {};
 function showTab(name) {
-  if (!TABS.includes(name)) name = 'pathways';
+  if (!TABS.includes(name)) name = 'simulator';
   TABS.forEach((t) => {
     $(t).hidden = t !== name;
     $('tab-btn-' + t).setAttribute('aria-selected', String(t === name));
@@ -129,7 +148,23 @@ document.addEventListener('keydown', (ev) => {
 });
 
 selectPathway(store.get('mbs-pw') || PATHWAYS[0].id);
-showTab(location.hash.slice(1) || 'pathways');
+// first open with no #hash → the big picture (State Simulator); direct #links are honored
+showTab(location.hash.slice(1) || 'simulator');
+
+/* ---------- "New here?" welcome card (first visit; reopen with ? Guide) ---------- */
+const welcome = $('welcome');
+const setWelcome = (on) => { welcome.hidden = !on; if (!on) store.set('mbs-welcome-off', '1'); };
+if (!store.get('mbs-welcome-off')) welcome.hidden = false;
+$('welcomeX').addEventListener('click', () => setWelcome(false));
+$('guideBtn').addEventListener('click', () => { setWelcome(welcome.hidden); if (!welcome.hidden) welcome.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+welcome.addEventListener('click', (ev) => {
+  const d = ev.target.closest('[data-door]');
+  if (!d) return;
+  setWelcome(false);
+  if (d.dataset.door === 'walk') { showTab('pathways'); player.reset(); player.next(); }
+  else showTab(d.dataset.door);
+  requestAnimationFrame(() => $(d.dataset.door === 'walk' ? 'pathways' : d.dataset.door).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+});
 
 // The tab name lives in the URL hash (#pathways …), which matches a panel id: stop the browser's
 // automatic jump-to-fragment on page load so the page always opens at the top with the full header.

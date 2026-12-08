@@ -22,12 +22,16 @@ export const STYLE = {
   blk: [12, 700, 20, 8], anchor: [10, 400, 0, 0], sym: [16, 700, 6, 0],
 };
 
+const PIP_TYPES = ['met', 'enz', 'cof', 'reg', 'sink', 'note', 'blk'];
+
 export function boxOf(n) {
   const [sz, wt, pad, rx] = STYLE[n.t] || STYLE.met;
   const lines = String(n.l).split('\n');
   const lh = sz + 4;
   if (n.t === 'anchor') return { w: 2, h: 2, lines: [], lh, sz, wt, rx };
-  const w = Math.ceil(Math.max(...lines.map((l) => textWidth(l, sz, wt))) + pad);
+  // inspectable nodes get extra right-side room so the ⓘ pip sits inside the top-right corner
+  const pipRoom = PIP_TYPES.includes(n.t) ? (n.p ? 30 : 14) : 0;
+  const w = Math.ceil(Math.max(...lines.map((l) => textWidth(l, sz, wt))) + pad + pipRoom);
   const h = Math.ceil(lines.length * lh + (n.t === 'mini' ? 8 : 10));
   return { w: Math.max(w, n.minW || 0), h, lines, lh, sz, wt, rx };
 }
@@ -70,21 +74,29 @@ export function defs(uid) {
 export function nodeSVG(uid, id, n, b) {
   const { w, h, lines, lh, sz, wt, rx } = b;
   const y0 = -((lines.length - 1) * lh) / 2 + sz * 0.36;
-  const tsp = lines.map((l, i) => `<tspan x="0" y="${r(y0 + i * lh)}">${esc(l)}</tspan>`).join('');
+  const pipOn = PIP_TYPES.includes(n.t);
+  const tx = pipOn ? (n.p ? -12 : -5) : 0; // shift the label a little left of the pip
+  const tsp = lines.map((l, i) => `<tspan x="${tx}" y="${r(y0 + i * lh)}">${esc(l)}</tspan>`).join('');
   const inspectable = !['anchor', 'sym'].includes(n.t);
   const cls = ['nd', `t-${n.t}`, n.atp ? 'atp' : '', n.act ? 'act' : '', n.rl ? 'is-rl' : '', inspectable ? 'insp' : ''].join(' ');
   // rate-limiting: star badge on the top-left corner
   const rl = n.rl ? `<g class="rl"><rect x="${-w / 2 - 12}" y="${-h / 2 - 11}" width="34" height="16" rx="8"/><text x="${-w / 2 + 5}" y="${-h / 2 + 1}" text-anchor="middle">★ RL</text></g>` : '';
   const pt = n.p ? `<g class="pt"><circle cx="${w / 2 - 1}" cy="${-h / 2 - 1}" r="9.5"/><text x="${w / 2 - 1}" y="${-h / 2 + 3}" text-anchor="middle">P</text></g>` : '';
   const xm = n.t === 'enz' ? `<path class="xmark" d="M${-w / 2 + 6},${h / 2 - 5} L${w / 2 - 6},${-h / 2 + 5}"/>` : '';
-  // tiny info pip (inspectable) at the bottom-right corner
-  const pip = inspectable && n.t !== 'tag' ? `<g class="pip"><circle cx="${w / 2 - 1}" cy="${h / 2 - 1}" r="5.5"/><text x="${w / 2 - 1}" y="${h / 2 + 2}" text-anchor="middle">i</text></g>` : '';
+  // tiny info pip inside the top-right corner (left of the P tag when there is one)
+  const px = n.p ? w / 2 - 22 : w / 2 - 9, py = -h / 2 + 8.5;
+  const pip = pipOn ? `<g class="pip"><circle cx="${px}" cy="${py}" r="5"/><text x="${px}" y="${py + 3}" text-anchor="middle">i</text></g>` : '';
   // status pill (ACTIVE / INACTIVE / ✕ …) straddling the bottom edge; text filled in by the player
   const stp = n.t === 'enz' ? `<g class="stp"><rect x="-30" y="${h / 2 - 2}" width="60" height="15" rx="7.5"/><text x="0" y="${h / 2 + 9}" text-anchor="middle"></text></g>` : '';
   const role = inspectable ? ` role="button" tabindex="0" aria-label="${esc(String(n.l).replace(/\n/g, ' '))}: inspect"` : '';
   return `<g class="${cls}" id="${uid}-n-${id}" data-id="${id}" transform="translate(${n.x},${n.y})"${role}>
     <rect class="b" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${rx}"/>
     <text class="lab" text-anchor="middle" font-size="${sz}" font-weight="${wt}">${tsp}</text>${xm}${pip}${rl}${pt}${stp}</g>`;
+}
+
+// START marker shown above the first substrate (positioned by the player)
+export function startPillSVG() {
+  return '<g class="startpill" aria-hidden="true"><rect x="-27" y="-9" width="54" height="16" rx="8"/><text x="0" y="3.2" text-anchor="middle">▸ START</text></g>';
 }
 
 // default text for compartment zones (inspector)
